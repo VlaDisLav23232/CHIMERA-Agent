@@ -23,6 +23,13 @@ def select_cases(split_file: Path, requested: list[str], all_dev: bool, all_test
     return cases
 
 
+def unlabeled_cases(split_file: Path, data_dir: Path) -> list[str]:
+    # Cases in the release that are in neither split: the organizers gave no reference for them.
+    split = json.loads(split_file.read_text())
+    known = set(split["dev"]) | set(split["test"])
+    return sorted(d.name for d in data_dir.iterdir() if (d / PROMPT).exists() and d.name not in known)
+
+
 def stage_case(source: Path, destination: Path, case_id: str) -> Path:
     case = source / case_id
     if case.is_symlink():
