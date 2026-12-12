@@ -6,6 +6,9 @@ from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parent.parent
 BASELINE_COMMIT = "1afa788efc21c0e0144706d75170b0a4cd267367"
+# The baseline's model, MedGemma 2 E4B (built on Gemma 4 E4B) and Gemma 4 E4B as its general-purpose control, so a
+# MedGemma difference is not just the larger size. All three in the baseline's q8_0 quantisation.
+MODELS = ("gemma4:e2b-it-q8_0", "medgemma2:e4b-q8_0", "gemma4:e4b-it-q8_0")
 
 
 @dataclass(frozen=True)
@@ -27,8 +30,8 @@ class Settings:
         url = urlparse(self.base_url)
         if url.scheme != "http" or url.hostname not in ("localhost", "127.0.0.1") or url.path != "/v1":
             raise ValueError("Only a local Ollama http://localhost:<port>/v1 endpoint is allowed")
-        if self.model != "gemma4:e2b-it-q8_0":
-            raise ValueError("Scaffold requires the baseline model gemma4:e2b-it-q8_0")
+        if self.model not in MODELS:
+            raise ValueError(f"Model must be one of {', '.join(MODELS)}")
         if not 0 <= self.temperature <= 2 or not 0 < self.top_p <= 1:
             raise ValueError("Invalid sampling settings")
         for key in ("max_tokens", "context_length", "request_timeout", "max_iterations", "wall_seconds"):
