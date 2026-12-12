@@ -47,6 +47,28 @@ evaluator. Rest ours.
 
 Details: [results/](results/README.md).
 
+## Models
+
+Agent runs with one of three models, all q8_0 via Ollama: `gemma4:e2b-it-q8_0` (organizers' choice),
+`medgemma2:e4b-q8_0` (MedGemma 2, medical model built on Gemma 4 E4B) and `gemma4:e4b-it-q8_0` (same size, not medical,
+control). Configs in `configs/`; Kaggle runs on dev, test or unlabeled cases with
+[notebooks/05_model_comparison_run.ipynb](notebooks/05_model_comparison_run.ipynb).
+
+## Pseudo-labels
+
+104 of 195 cases have no clinician answer. Frontier model reads same inputs as agent and fills clinician's form.
+Zero-shot it is barely better than "biopsy if PI-RADS ≥ 4"; with the 60 dev forms as examples it agrees with
+clinicians on 0.81 of test cases (kappa 0.58). Used to score runs on unlabeled cases and to fit confidence and
+weights. Details: [results/pseudo_labels.md](results/pseudo_labels.md), [labeling/](labeling/README.md).
+
+## Demo
+
+Case-by-case view of any traced run: record, decision vs clinician, agent steps, cited sources, checks.
+
+```
+.venv/bin/python -m uvicorn webapp.app:app --host 127.0.0.1 --port 8000
+```
+
 ## Run
 
 Python 3.12, [uv](https://docs.astral.sh/uv/). Agent needs Linux/macOS/WSL and GPU; full runs on Kaggle
@@ -69,8 +91,10 @@ Challenge data goes to `data/task1/` (not in repo).
 
 ```
 chimera_agent/  agent: runner, graph, decision step, evidence list, prompts
-evaluation/     official scorer, statistics, calibration fit, claim audit
-configs/        settings, calibration table
+evaluation/     official scorer, statistics, calibration fit, claim audit, labeler agreement
+labeling/       pseudo-labels for unlabeled cases
+webapp/         demo: FastAPI + one HTML page
+configs/        settings per model, calibration tables
 splits/         fixed dev/test split
 notebooks/      Kaggle runs, data analysis
 results/        aggregate reports only
