@@ -3,3 +3,5 @@
 # Preserve compatibility with the optional judge already installed in .venv.
 click<8.4
 rich<15
+# Web demo (webapp/); starlette and uvicorn already come with mcp.
+fastapi

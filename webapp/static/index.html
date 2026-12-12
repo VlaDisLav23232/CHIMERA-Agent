@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CHIMERA-Agent</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <div class="brand">CHIMERA-Agent <span>prostate biopsy decision, Task 1 · research prototype, not for clinical use</span></div>
+    <label class="controls">Run <select id="run"></select></label>
+  </header>
+  <main>
+    <aside>
+      <input id="filter" placeholder="Filter cases">
+      <div id="summary"></div>
+      <ol id="cases"></ol>
+    </aside>
+    <section id="detail">
+      <p class="empty">Pick a run and a case.</p>
+    </section>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>
