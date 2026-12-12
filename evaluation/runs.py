@@ -20,6 +20,10 @@ def prior_biopsy(case_id: str) -> str:
     return json.loads((DATA_DIR / case_id / "structured-prompt.json").read_text())["bx"]
 
 
+def pirads(case_id: str) -> str:
+    return json.loads((DATA_DIR / case_id / "structured-prompt.json").read_text())["pirads"]
+
+
 def read_prediction(run_dir: Path, case_id: str, reference: dict) -> dict | None:
     case_dir = run_dir / "output" / "task1" / case_id
     try:
