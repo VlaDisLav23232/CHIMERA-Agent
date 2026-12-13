@@ -18,6 +18,8 @@ Commit `ca6a05a`. Deterministic official scoring (evaluator `92365b9`, no LLM ju
 |---|---|---|---|
 | `agent_v3_dev` | agent_v3 | 60/60 | 65 s |
 | `agent_v3_model_decides_dev` | ablation: no decision rule, the model decides | 60/60 | 62 s |
+| `agent_v3_model_rates_dev` | ablation: no calibration, the model gives confidence and weights | 60/60 | 64 s |
+| `agent_v3_agent_fetches_dev` | ablation: no fixed retrieval, the agent chooses its documents (agent_v2 prompt) | 60/60 | 96 s |
 
 ## Decision quality
 
@@ -36,6 +38,25 @@ Commit `ca6a05a`. Deterministic official scoring (evaluator `92365b9`, no LLM ju
   measurable; the gain over the baseline comes from the reasoning fields.
 - agent_v3's decisions differ from the baseline's only at PI-RADS 3 (4 cases): 3 became correct, 1 wrong.
 - By prior biopsy: accuracy None 1.000 (16 cases), Negative 0.917 (12), Positive 0.531 (32), as for every system.
+
+## Ablations
+
+Each run removes one part of agent_v3; everything else is the same (commit `ca6a05a`, dev, 60 cases).
+
+| Run | Task 1 score (95% CI) | Paired difference vs agent_v3 (95% CI) | Variable weights | Key factors | Tool precision |
+|---|---|---|---|---|---|
+| agent_v3 | 0.707 (0.614–0.790) | — | 0.780 | 0.666 | 0.879 |
+| without decision rule | 0.705 (0.610–0.787) | −0.002 (−0.047…+0.044) | 0.783 | 0.672 | 0.879 |
+| without calibration | 0.692 (0.601–0.770) | −0.015 (−0.020…−0.010) | 0.694 | 0.567 | 0.879 |
+| without fixed retrieval | 0.706 (0.612–0.789) | −0.001 (−0.003…+0.001) | 0.783 | 0.662 | 0.861 |
+
+- The calibration is the only part with a measurable effect: +0.015, with a CI that excludes zero. The decisions are
+  identical in that pair, so the difference is in the reasoning fields alone.
+- The decision rule makes the same decisions as the model in 56 of 60 cases; the score is unchanged.
+- Fixed retrieval does not change the score but halves the cost: median 2 LLM calls and 65 s per case, against 5 calls
+  and 96 s when the agent chooses its documents.
+- All ablations keep the grounded weights and the v3 decision step; the remaining +0.03 over the baseline comes from
+  those shared parts and is not separated further.
 
 ## Reasoning fields (correct decisions only)
 
