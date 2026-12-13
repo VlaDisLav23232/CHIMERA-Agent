@@ -147,6 +147,7 @@ async def run_traced(cfg, case_dir: Path, baseline_dir: Path, system: str) -> No
     from langchain_mcp_adapters.client import MultiServerMCPClient
 
     from chimera_agent.decision import official_output
+    from chimera_agent.events import EventLog
     from chimera_agent.graph import run_case
     from chimera_agent.inputs import PROMPT
 
@@ -159,9 +160,14 @@ async def run_traced(cfg, case_dir: Path, baseline_dir: Path, system: str) -> No
         "env": {key: os.environ[key] for key in FORWARDED_ENV},
     }})
     tools = await client.get_tools()
+    model = load_model(cfg)
+    # Callbacks set on the tools and the model fire wherever the graph calls them; they observe and change nothing.
+    events = EventLog(case_dir / "work/events.jsonl")
+    for runnable in (*tools, model):
+        runnable.callbacks = [events]
     system_prompt, guidance = prompts_for(system)
     variant = variant_for(system, json.loads((input_dir / query["case_id"] / PROMPT).read_text()))
-    trace = await run_case(load_model(cfg), tools, system, system_prompt, guidance, query["case_id"], query["context"],
+    trace = await run_case(model, tools, system, system_prompt, guidance, query["case_id"], query["context"],
                            cfg.agent.max_iterations, variant)
     decision, reasoning = official_output(trace.decision, trace.tool_calls)
     output = case_dir / "work/output/task1" / query["case_id"]

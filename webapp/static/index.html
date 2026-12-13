@@ -3,24 +3,48 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CHIMERA-Agent</title>
-  <link rel="stylesheet" href="/static/style.css">
+  <title>CHIMERA · Biopsy decision agent</title>
+  <link rel="stylesheet" href="/static/style.css?v=7">
 </head>
 <body>
-  <header>
-    <div class="brand">CHIMERA-Agent <span>prostate biopsy decision, Task 1 · research prototype, not for clinical use</span></div>
-    <label class="controls">Run <select id="run"></select></label>
-  </header>
-  <main>
-    <aside>
-      <input id="filter" placeholder="Filter cases">
-      <div id="summary"></div>
-      <ol id="cases"></ol>
-    </aside>
-    <section id="detail">
-      <p class="empty">Pick a run and a case.</p>
-    </section>
+  <aside class="sidebar">
+    <div class="brand">CHIMERA</div>
+    <button type="button" class="new-chat" id="new-chat">New case</button>
+    <p class="side-label">Earlier cases</p>
+    <ul class="history" id="history"></ul>
+    <p class="side-foot">Research prototype. Not for clinical use.</p>
+  </aside>
+
+  <main class="chat" id="drop-target">
+    <div class="thread" id="thread">
+      <section class="welcome" id="welcome">
+        <h1>Should this patient have a prostate biopsy?</h1>
+        <p>Attach a case and the agent opens the patient's documents, searches the EAU guidelines and gives a decision
+          with every reason cited. Drop the case folder, or its <code>structured-prompt.json</code> and clinical-data
+          file.</p>
+        <p class="examples-label">Or try a case from the challenge</p>
+        <div class="examples" id="examples"></div>
+      </section>
+    </div>
+
+    <form class="composer" id="composer">
+      <div class="attached" id="attached" hidden></div>
+      <div class="bar">
+        <button type="button" class="attach" id="attach" aria-label="Attach case files" title="Attach files">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M21 11.5l-8.5 8.5a5.5 5.5 0 0 1-7.8-7.8l8.5-8.5a3.7 3.7 0 0 1 5.2 5.2l-8.5 8.5a1.8 1.8 0 0 1-2.6-2.6l7.8-7.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <span class="prompt" id="prompt">Attach a patient case: drop a folder or files here</span>
+        <button type="button" class="link folder" id="attach-folder">Folder</button>
+        <button type="submit" class="send" id="send" aria-label="Run the agent" disabled>
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+      <input type="file" id="files" accept=".json,application/json" multiple hidden>
+      <input type="file" id="folder" webkitdirectory hidden>
+    </form>
+    <div class="drop-hint" id="drop-hint" hidden>Drop the case here</div>
   </main>
-  <script src="/static/app.js"></script>
+
+  <script src="/static/app.js?v=8"></script>
 </body>
 </html>
