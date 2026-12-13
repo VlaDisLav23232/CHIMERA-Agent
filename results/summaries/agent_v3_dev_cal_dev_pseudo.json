@@ -4,14 +4,14 @@
  "model": "gemma4:e2b-it-q8_0",
  "code_commit": "ca6a05ad524bbe03c6f3ba683d15f38a44af27bd",
  "baseline_commit": "1afa788efc21c0e0144706d75170b0a4cd267367",
- "config_id": "172c02ab3ec23de06e55594e7788237037fbb3bbabdafed22a1badc7e70f26a8",
+ "config_id": "41be452ce5262ad499532fea998d21aa42258f145babba1b7fb54e4faeb496b9",
  "temperature": 1.0,
  "seed": null,
  "split": "dev",
  "judge": "none",
  "labels": "clinicians",
  "evaluator_commit": "92365b9",
- "date": "2026-12-12",
+ "date": "2026-12-13",
  "run_dir": "results/agent_v3_dev_cal_dev_pseudo",
  "metrics": {
   "task1_score": 0.706753787878788,
@@ -112,8 +112,8 @@
    "reference_tools_per_case": 3.1,
    "share_of_cases": {
     "previous_notes": 1.0,
-    "psa_trend": 1.0,
-    "radiology_report": 1.0
+    "radiology_report": 1.0,
+    "psa_trend": 1.0
    },
    "recall_of_reference": 0.884180790960452
   }

@@ -1,4 +1,5 @@
 import argparse
+import hashlib
 import json
 import shutil
 from pathlib import Path
@@ -44,6 +45,9 @@ def main() -> None:
         (out / runs.REASONING_FILE).write_text(json.dumps(reasoning, indent=2))
     info["recalibrated_from"] = str(a.run_dir)
     info["calibration"] = json.loads(a.calibration.read_text())
+    # Another table is another setting: the leaderboard must not count this run as a repeat of its source.
+    encoded = json.dumps({"source": info["config_id"], "calibration": info["calibration"]}, sort_keys=True).encode()
+    info["config_id"] = hashlib.sha256(encoded).hexdigest()
     (target / "run_info.json").write_text(json.dumps(info, indent=2))
     print(f"Wrote {target}")
 

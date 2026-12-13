@@ -1,6 +1,6 @@
 # Run `agent_v3_dev_cal_pseudo`
 
-System `agent_v3`, model `gemma4:e2b-it-q8_0`, temperature 1.0, seed None, split `dev` (60 cases), labels `clinicians`, judge `none`, evaluator `92365b9`, 2026-12-12.
+System `agent_v3`, model `gemma4:e2b-it-q8_0`, temperature 1.0, seed None, split `dev` (60 cases), labels `clinicians`, judge `none`, evaluator `92365b9`, 2026-12-13.
 
 | Task 1 score (95% CI) | Mean case score | F1(yes) | Accuracy | Sensitivity | Specificity | PPV | NPV | Invalid |
 |---|---|---|---|---|---|---|---|---|

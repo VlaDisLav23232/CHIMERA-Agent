@@ -1,6 +1,6 @@
 # Run `agent_v3_dev_cal_dev_pseudo`
 
-System `agent_v3`, model `gemma4:e2b-it-q8_0`, temperature 1.0, seed None, split `dev` (60 cases), labels `clinicians`, judge `none`, evaluator `92365b9`, 2026-12-12.
+System `agent_v3`, model `gemma4:e2b-it-q8_0`, temperature 1.0, seed None, split `dev` (60 cases), labels `clinicians`, judge `none`, evaluator `92365b9`, 2026-12-13.
 
 | Task 1 score (95% CI) | Mean case score | F1(yes) | Accuracy | Sensitivity | Specificity | PPV | NPV | Invalid |
 |---|---|---|---|---|---|---|---|---|
@@ -24,4 +24,4 @@ Case score components (correct decisions only): confidence 0.773, variable_weigh
 
 Confidence equal to the reference: 0.650.
 
-Tools per case 3.00 (reference 3.10), recall of the reference's tools 0.884. Share of cases: previous_notes 1.00, psa_trend 1.00, radiology_report 1.00.
+Tools per case 3.00 (reference 3.10), recall of the reference's tools 0.884. Share of cases: previous_notes 1.00, radiology_report 1.00, psa_trend 1.00.
