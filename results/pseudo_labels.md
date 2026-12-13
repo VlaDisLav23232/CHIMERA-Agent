@@ -57,5 +57,12 @@ important; PSA density important in the pseudo-only table). Re-applied to the ex
 | pseudo-labels only | 0.707 (0.614–0.790) | 0.596 |
 | dev + pseudo-labels | 0.707 (0.614–0.790) | 0.595 |
 
-The table fitted without the dev references matches the in-sample one on dev. The out-of-sample comparison needs an
-agent_v3 run on the test split.
+The table fitted without the dev references matches the in-sample one on dev. Out of sample, on the test run of
+agent_v3: 0.692 with the dev table, 0.693 with the pseudo-label table, 0.692 with both
+([models_and_test.md](models_and_test.md)).
+
+## Runs scored against the pseudo-labels
+
+agent_v3 on the 104 unlabeled cases: 0.706 (95% CI 0.634–0.772), accuracy 0.721, says yes far more often than the
+labeler (sensitivity 0.955, specificity 0.316), the same pattern as against the clinicians on dev and test. MedGemma
+2 in the same agent scores the same, as its decisions come from the same rule.
