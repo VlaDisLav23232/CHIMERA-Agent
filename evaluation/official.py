@@ -26,10 +26,10 @@ JUDGE_MODEL = _ev.JUDGE_MODEL
 OFFICIAL_JUDGE_MODEL = "gemma4:e4b"
 
 
-def load_references() -> dict[str, dict]:
+def load_references(labels_dir: Path = DATA_DIR) -> dict[str, dict]:
     # The loader prints a warning for every unlabeled case; those are expected.
     with contextlib.redirect_stdout(io.StringIO()):
-        records = _ev.load_ground_truth_records(DATA_DIR, "task1")
+        records = _ev.load_ground_truth_records(labels_dir, "task1")
     return {r["case_id"]: r for r in records}
 
 

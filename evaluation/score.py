@@ -27,10 +27,11 @@ def to_case(case_id: str, reference: dict, prediction: dict | None, row: dict) -
     }
 
 
-def score_run(run_dir: Path, split: str, judge) -> tuple[list[dict], dict]:
-    references = official.load_references()
+def score_run(run_dir: Path, split: str, judge, labels_dir: Path = official.DATA_DIR) -> tuple[list[dict], dict]:
+    references = official.load_references(labels_dir)
     cases, rows = [], []
-    for case_id in runs.split_cases(split):
+    # Pseudo-labels exist only for cases outside the split, so "unlabeled" scores every case the labels folder has.
+    for case_id in sorted(references) if split == "unlabeled" else runs.split_cases(split):
         prediction = runs.read_prediction(run_dir, case_id, references[case_id])
         row = official.score_case(references[case_id], prediction, judge)
         rows.append(row)
@@ -63,7 +64,7 @@ def to_markdown(s: dict) -> str:
     lines = [
         f"# Run `{s['name']}`", "",
         f"System `{s['system']}`, model `{s['model']}`, temperature {s['temperature']}, seed {s['seed']}, "
-        f"split `{s['split']}` ({c['n']} cases), judge `{s['judge']}`, evaluator `{s['evaluator_commit']}`, {s['date']}.", "",
+        f"split `{s['split']}` ({c['n']} cases), labels `{s.get('labels', 'clinicians')}`, judge `{s['judge']}`, evaluator `{s['evaluator_commit']}`, {s['date']}.", "",
         "| Task 1 score (95% CI) | Mean case score | F1(yes) | Accuracy | Sensitivity | Specificity | PPV | NPV | Invalid |",
         "|---|---|---|---|---|---|---|---|---|",
         f"| {fmt(m['task1_score'])} ({fmt(lo)}–{fmt(hi)}) | {fmt(m['mean_case_score'])} | {fmt(c['f1_yes'])} | {fmt(c['accuracy'])} "
@@ -90,7 +91,8 @@ def main() -> None:
     p.add_argument("--system", required=True)
     p.add_argument("--temperature", type=float, required=True)
     p.add_argument("--seed", type=int)
-    p.add_argument("--split", choices=("dev", "test", "all"), default="dev")
+    p.add_argument("--split", choices=("dev", "test", "all", "unlabeled"), default="dev")
+    p.add_argument("--labels", type=Path, help="pseudo-label folder (labeling.consensus) instead of the clinicians'")
     p.add_argument("--judge", action="store_true")
     p.add_argument("--confirm-test", action="store_true")
     a = p.parse_args()
@@ -99,6 +101,8 @@ def main() -> None:
         runs.check_name(a.name)
     except ValueError as e:
         p.error(str(e))
+    if (a.split == "unlabeled") != (a.labels is not None):
+        p.error("--split unlabeled and --labels go together: pseudo-labels cover only cases outside the split")
     if a.split in ("test", "all") and not a.confirm_test:
         p.error(f"--split {a.split} includes test cases: add --confirm-test")
     if not (a.run_dir / "output" / "task1").is_dir():
@@ -109,13 +113,14 @@ def main() -> None:
     if a.judge:
         judge_label = official.JUDGE_MODEL + ("" if official.JUDGE_MODEL == official.OFFICIAL_JUDGE_MODEL else " (unofficial)")
 
-    cases, aggregate = score_run(a.run_dir, a.split, judge)
+    cases, aggregate = score_run(a.run_dir, a.split, judge, a.labels or official.DATA_DIR)
     info = runs.read_run_info(a.run_dir)
     summary = {
         "name": a.name, "system": a.system, "model": info.get("ollama_model", "unknown"),
         "code_commit": info.get("code_commit"), "baseline_commit": info.get("baseline_commit"),
         "config_id": info.get("config_id"),
         "temperature": a.temperature, "seed": a.seed, "split": a.split, "judge": judge_label,
+        "labels": a.labels.name if a.labels else "clinicians",
         "evaluator_commit": official.COMMIT, "date": date.today().isoformat(), "run_dir": str(a.run_dir),
         "metrics": summarize(cases, aggregate),
     }

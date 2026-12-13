@@ -1,4 +1,4 @@
-# agent_v2 prompts. The clinical statements follow the EAU guideline sections on active surveillance and
+# agent_v2 and agent_v3 prompts. The clinical statements follow the EAU guideline sections on active surveillance and
 # watchful waiting (Table 6.2.1, 6.2.1.b.5, 6.2.1.b.7, 6.2.1.c); the tool list follows the Task 1 registry.
 
 AGENT_V2_SYSTEM_PROMPT = """\

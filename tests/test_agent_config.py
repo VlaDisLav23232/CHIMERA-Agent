@@ -17,6 +17,13 @@ class ConfigTest(unittest.TestCase):
             with self.subTest(url=url), self.assertRaises(ValueError):
                 replace(self.settings, base_url=url)
 
+    def test_only_listed_models_accepted(self):
+        for model in ("medgemma2:e4b-q8_0", "gemma4:e4b-it-q8_0"):
+            self.assertEqual(replace(self.settings, model=model).model, model)
+        for model in ("medgemma2:e4b", "medgemma2:26b", "gemma4:e2b"):
+            with self.subTest(model=model), self.assertRaises(ValueError):
+                replace(self.settings, model=model)
+
     def test_bad_limits_rejected(self):
         for changes in ({"wall_seconds": 601}, {"top_p": 0}, {"max_tokens": -1}):
             with self.subTest(changes=changes), self.assertRaises(ValueError):

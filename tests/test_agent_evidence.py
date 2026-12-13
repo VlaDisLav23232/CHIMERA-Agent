@@ -98,6 +98,11 @@ class ChecksTest(unittest.TestCase):
         checks = run_checks(decision(Claim(text="PI-RADS 4, not 5; ISUP 2.", evidence=["P"])), items, calls)
         self.assertEqual([i.numbers for i in checks.unsupported_numbers], [["5", "2"]])
 
+    def test_inline_citation_ids_are_not_numbers(self):
+        checks = run_checks(decision(Claim(text="PI-RADS 4 lesion [P, E1]; see G1.", evidence=["P", "E1", "G1"])),
+                            self.items, self.calls)
+        self.assertEqual(checks.unsupported_numbers, [])
+
     def test_numbers_only_count_in_cited_evidence(self):
         checks = run_checks(decision(Claim(text="PSA 7.2.", evidence=["E1"])), self.items, self.calls)
         self.assertEqual([i.numbers for i in checks.unsupported_numbers], [["7.2"]])

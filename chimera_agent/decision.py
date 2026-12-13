@@ -32,10 +32,11 @@ SYSTEM_PROMPT = (
 
 
 class Calibration(BaseModel):
-    """Confidence and variable weights per decision, fitted on the dev references by evaluation/calibrate.py."""
+    """Confidence and variable weights per decision, fitted by evaluation/calibrate.py on the dev references, the
+    pseudo-labels of the unlabeled cases, or both."""
     model_config = ConfigDict(extra="forbid")
 
-    fitted_on: Literal["dev"]
+    fitted_on: Literal["dev", "pseudo", "dev+pseudo"]
     cases: dict[Literal["yes", "no"], int]
     confidence: dict[Literal["yes", "no"], Confidence]
     variable_weights: dict[Literal["yes", "no"], dict[str, Weight]]

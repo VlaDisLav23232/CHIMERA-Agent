@@ -11,7 +11,7 @@ import time
 from pathlib import Path
 
 from chimera_agent.config import BASELINE_COMMIT, ROOT, Settings, config_id, load_settings
-from chimera_agent.inputs import select_cases, stage_case
+from chimera_agent.inputs import select_cases, stage_case, unlabeled_cases
 
 # agent_v3_* are ablations of agent_v3, each without one of its parts (worker.variant_for).
 ABLATIONS = ("agent_v3_model_decides", "agent_v3_model_rates", "agent_v3_agent_fetches")
@@ -177,11 +177,18 @@ def main() -> None:
     parser.add_argument("--case", action="append", default=[], help="dev case ID; repeat for several")
     parser.add_argument("--all-dev", action="store_true", help="run every case of the committed dev split")
     parser.add_argument("--all-test", action="store_true", help="run every case of the test split (final runs only)")
+    parser.add_argument("--all-unlabeled", action="store_true", help="run every case without an organizers' reference")
     parser.add_argument("--config", type=Path, default=ROOT / "configs/agent.json")
     args = parser.parse_args()
     try:
-        cases = select_cases(ROOT / "splits/task1.json", args.case, args.all_dev, args.all_test)
-        directory = run(load_settings(ROOT / args.config), args.name, args.system, cases)
+        settings = load_settings(ROOT / args.config)
+        if args.all_unlabeled:
+            if args.case or args.all_dev or args.all_test:
+                raise ValueError("Use only one of --case, --all-dev, --all-test and --all-unlabeled")
+            cases = unlabeled_cases(ROOT / "splits/task1.json", settings.data_dir)
+        else:
+            cases = select_cases(ROOT / "splits/task1.json", args.case, args.all_dev, args.all_test)
+        directory = run(settings, args.name, args.system, cases)
     except (ValueError, RuntimeError, OSError) as error:
         parser.exit(1, f"{error}\n")
     print(f"Succeeded: {directory}")

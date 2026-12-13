@@ -12,6 +12,8 @@ GUIDELINE_TOOL = "search_guidelines"
 CASE_MISMATCH = "case_id mismatch"
 SECTION_BY_TOOL = {spec.name: spec.fields[0] for spec in TASK1_TOOLS}
 NUMBER = re.compile(r"\d+(?:\.\d+)?")
+# Claims often repeat their citations inline ("[P, E1]"); the digits of an evidence ID are not a clinical number.
+CITATION = re.compile(r"\b[EG]\d+\b")
 # Fixed scale legends of the baseline case template; their digits are not patient values.
 PROMPT_LEGENDS = ("(1–2 low · 3 equivocal · 4–5 high risk)", "(clinically significant PCa = ISUP ≥ 2)")
 # The official evaluator counts a weighted variable as grounded only if this section was revealed
@@ -201,7 +203,7 @@ def run_checks(decision: DecisionRecord, items: list[EvidenceItem], calls: list[
             missing.append(CitationIssue(claim=index, ids=absent))
         cited = " ".join(_evidence_text(by_id[i]) for i in claim.evidence if i in by_id)
         known = _numbers(cited)
-        numbers = [n for n in NUMBER.findall(claim.text) if float(n) not in known]
+        numbers = [n for n in NUMBER.findall(CITATION.sub("", claim.text)) if float(n) not in known]
         if numbers:
             unsupported.append(NumberIssue(claim=index, numbers=numbers))
     eligible = set(eligible_variables(1, revealed_tools(calls)))

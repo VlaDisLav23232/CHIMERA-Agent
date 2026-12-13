@@ -13,7 +13,9 @@ aiohttp-retry==2.9.1
 aiosignal==1.4.0
     # via aiohttp
 annotated-doc==0.0.5
-    # via typer
+    # via
+    #   fastapi
+    #   typer
 annotated-types==0.8.0
     # via pydantic
 antlr4-python3-runtime==4.9.3
@@ -22,6 +24,7 @@ antlr4-python3-runtime==4.9.3
     #   omegaconf
 anyio==4.15.1
     # via
+    #   fastapi
     #   httpx
     #   httpx2
     #   langsmith
@@ -64,6 +67,8 @@ distro==1.9.0
     # via langsmith
 durationpy==0.11
     # via kubernetes
+fastapi==0.168.0
+    # via -r requirements-agent.in
 filelock==4.2.4
     # via
     #   huggingface-hub
@@ -221,6 +226,7 @@ openai==3.37.0
 opentelemetry-api==1.45.1
     # via
     #   chromadb
+    #   fastapi
     #   opentelemetry-exporter-otlp-proto-grpc
     #   opentelemetry-sdk
     #   opentelemetry-semantic-conventions
@@ -276,6 +282,7 @@ pydantic==2.14.1
     # via
     #   chimera-agent-baseline
     #   chromadb
+    #   fastapi
     #   kubernetes
     #   langchain
     #   langchain-core
@@ -373,6 +380,7 @@ sse-starlette==3.5.0
     # via mcp
 starlette==1.9.0
     # via
+    #   fastapi
     #   mcp
     #   sse-starlette
 sympy==1.14.0
@@ -415,6 +423,7 @@ typing-extensions==4.16.0
     #   aiosignal
     #   anyio
     #   chromadb
+    #   fastapi
     #   grpcio
     #   httpx2
     #   huggingface-hub
@@ -439,6 +448,7 @@ typing-extensions==4.16.0
     #   typing-inspection
 typing-inspection==0.4.4
     # via
+    #   fastapi
     #   mcp
     #   pydantic
     #   pydantic-settings
