@@ -1,19 +1,17 @@
-"""Live runs of agent_v3 on a case typed into the demo form.
+"""Live runs of agent_v3 on one case in the challenge's input format.
 
-A new case is written in the challenge's input format (structured-prompt.json and the clinical-data file the tools
-serve) under data/live/, then run through the same runner as the Kaggle runs. Values the dataset derives (PSA density,
-velocity, prior PSA, the encounter type) are derived here the same way, so the agent sees a record shaped like a real one.
+A case is its two agent-input files: structured-prompt.json (the record shown up front) and the clinical-data file the
+tools serve. They are written under data/live/<run>/ and run through the same runner as the Kaggle runs; the worker's
+event log (chimera_agent.events) lets the page follow the agent while it works.
 """
 import dataclasses
 import json
 import re
 import secrets
 import threading
-from datetime import date
 from pathlib import Path
-from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, model_validator
 
 from chimera_agent.config import ROOT, load_settings
 from chimera_agent.inputs import CLINICAL, PROMPT
@@ -23,84 +21,37 @@ LIVE = ROOT / "data" / "live"
 RESULTS = ROOT / "results"
 SYSTEM = "agent_v3"
 CONFIG = ROOT / "configs" / "agent.json"
-MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
-MONTH_YEAR = re.compile(rf"({'|'.join(MONTHS)}) (\d{{4}})")
-ENCOUNTER = {"None": "Follow-up - PSA + MRI", "Negative": "Re-evaluation - prior negative biopsy",
-             "Positive": "Re-evaluation - prior PCa diagnosis"}
+CASE_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,80}")
 
 
-class PsaPoint(BaseModel):
+class CaseFiles(BaseModel):
+    """The two agent-input files of one case. Answer files are never accepted, so they cannot reach the agent."""
     model_config = ConfigDict(extra="forbid")
-    date: str
-    val: float = Field(gt=0, lt=1000)
+    prompt: dict
+    clinical: dict
 
-    @field_validator("date")
-    @classmethod
-    def month_year(cls, value: str) -> str:
-        if not MONTH_YEAR.fullmatch(value):
-            raise ValueError("PSA dates are written like 'Mar 2026'")
-        return value
+    @model_validator(mode="after")
+    def one_task1_case(self) -> "CaseFiles":
+        case_id = self.prompt.get("case_id")
+        if not isinstance(case_id, str) or not CASE_ID.fullmatch(case_id):
+            raise ValueError(f"{PROMPT} has no valid case_id")
+        if self.prompt.get("task") != 1:
+            raise ValueError(f"{PROMPT} is not a Task 1 case")
+        if self.clinical.get("case_id", case_id) != case_id:
+            raise ValueError(f"{CLINICAL} belongs to another case")
+        return self
 
-
-class NewCase(BaseModel):
-    """What the form collects: the values a urologist sees up front, plus the documents the agent's tools serve."""
-    model_config = ConfigDict(extra="forbid")
-    age: int = Field(ge=30, le=100)
-    pirads: Literal["1", "2", "3", "4", "5"]
-    vol: float = Field(gt=0, lt=500)
-    dre: Literal["Normal", "Nodus", "Suspicious", "Abnormal", "Not done"]
-    bx: Literal["None", "Negative", "Positive"]
-    months: int = Field(ge=0, le=240)
-    cspca: float | None = Field(default=None, ge=0, le=1)
-    family_history: Literal["Yes", "No", "Unknown"]
-    medhx: str = Field(default="Not reported", max_length=300)
-    meds: str = Field(default="None", max_length=300)
-    psa_trend: list[PsaPoint] = Field(min_length=1, max_length=12)
-    mri_report: str = Field(min_length=20, max_length=6000)
-    previous_note: str = Field(min_length=10, max_length=4000)
-
-    @field_validator("psa_trend")
-    @classmethod
-    def chronological(cls, points: list[PsaPoint]) -> list[PsaPoint]:
-        months = [month_index(p.date) for p in points]
-        if months != sorted(months):
-            raise ValueError("PSA measurements must be in chronological order")
-        return points
+    @property
+    def case_id(self) -> str:
+        return self.prompt["case_id"]
 
 
-def month_index(value: str) -> int:
-    month, year = MONTH_YEAR.fullmatch(value).groups()
-    return int(year) * 12 + MONTHS.index(month)
-
-
-def day_month_year(day: date) -> str:
-    return f"{day.day:02d} {MONTHS[day.month - 1]} {day.year}"
-
-
-def derived(case: NewCase) -> dict:
-    """The record's computed values: latest and prior PSA, PSA density and velocity over the whole history."""
-    first, last = case.psa_trend[0], case.psa_trend[-1]
-    years = (month_index(last.date) - month_index(first.date)) / 12
-    return {"psa": last.val, "psap": case.psa_trend[-2].val if len(case.psa_trend) > 1 else None,
-            "psad": round(last.val / case.vol, 2),
-            "psav": round((last.val - first.val) / years, 2) if years > 0 else None}
-
-
-def case_files(case_id: str, case: NewCase, today: date) -> tuple[dict, dict]:
-    values = derived(case)
-    stamp = day_month_year(today)
-    prompt = {"case_id": case_id, "pid": case_id, "task": 1, "age": case.age, "months": case.months,
-              "pirads": case.pirads, "vol": case.vol, "dre": case.dre, "bx": case.bx, "cspca": case.cspca,
-              "medhx": case.medhx, "meds": case.meds, "notes": "", "pmhx": [], "allergies": [], "vitals": {},
-              "note_sections": [], "recent_other": [], "enc_dept": "Urology - outpatient", "enc_date": stamp,
-              "enc_type": ENCOUNTER[case.bx], "active_treatment_flag": 0, **values}
-    clinical = {"radiology_report": case.mri_report,
-                "previous_notes": [{"date": stamp, "author": "Referring clinician", "text": case.previous_note}],
-                "psa_trend": [p.model_dump() for p in case.psa_trend],
-                "laboratory_results": [{"name": "PSA", "val": f"{values['psa']} ng/mL", "date": stamp,
-                                        "flag": "H" if values["psa"] > 4 else ""}],
-                "family_history": case.family_history}
-    return prompt, clinical
+def read_events(path: Path) -> list[dict]:
+    if not path.exists():
+        return []
+    # The worker may be mid-write: a last line without its newline is read on the next poll.
+    lines = path.read_text().split("\n")[:-1]
+    return [json.loads(line) for line in lines if line]
 
 
 class LiveRuns:
@@ -111,23 +62,21 @@ class LiveRuns:
         self.lock = threading.Lock()
         self.errors: dict[str, str] = {}
 
-    def start(self, case: NewCase) -> dict:
+    def start(self, case: CaseFiles) -> dict:
         if not self.lock.acquire(blocking=False):
             raise RuntimeError("Another case is still running")
         try:
-            token = secrets.token_hex(4)
-            case_id, name = f"NEW-{token}", f"live_{token}"
-            directory = self.live / case_id
+            name = f"live_{secrets.token_hex(4)}"
+            directory = self.live / name / case.case_id
             directory.mkdir(parents=True)
-            prompt, clinical = case_files(case_id, case, date.today())
-            (directory / PROMPT).write_text(json.dumps(prompt, indent=2))
-            (directory / CLINICAL).write_text(json.dumps(clinical, indent=2))
-            settings = dataclasses.replace(load_settings(CONFIG), data_dir=self.live)
-            threading.Thread(target=self.execute, args=(settings, name, case_id), daemon=True).start()
+            (directory / PROMPT).write_text(json.dumps(case.prompt, indent=2))
+            (directory / CLINICAL).write_text(json.dumps(case.clinical, indent=2))
+            settings = dataclasses.replace(load_settings(CONFIG), data_dir=self.live / name)
+            threading.Thread(target=self.execute, args=(settings, name, case.case_id), daemon=True).start()
         except BaseException:
             self.lock.release()
             raise
-        return {"run": name, "case_id": case_id}
+        return {"run": name, "case_id": case.case_id}
 
     def execute(self, settings, name: str, case_id: str) -> None:
         try:
@@ -141,24 +90,27 @@ class LiveRuns:
         # The phase is read from the files the runner writes, so it reflects what actually happened.
         run_dir = self.results / name
         case_dir = run_dir / "cases" / case_id
+        events = read_events(case_dir / "work" / "events.jsonl")
         if (run_dir / "trace" / f"{case_id}.json").exists():
-            return {"phase": "done"}
+            return {"phase": "done", "events": events}
         info = json.loads((run_dir / "run_info.json").read_text()) if (run_dir / "run_info.json").exists() else {}
         # The manifest also records a failure from before a restart of this server, which self.errors does not.
         if name in self.errors or info.get("status") in ("failed", "partial", "interrupted"):
             record = info.get("cases", {}).get(case_id, {})
             log = case_dir / "worker.log"
-            return {"phase": "failed", "error": record.get("error") or self.errors.get(name) or f"Run {info['status']}",
+            return {"phase": "failed", "events": events,
+                    "error": record.get("error") or self.errors.get(name) or f"Run {info['status']}",
                     "log": "\n".join(log.read_text().splitlines()[-20:]) if log.exists() else ""}
         if (case_dir / "readiness.json").exists():
-            return {"phase": "reasoning"}
+            return {"phase": "reasoning", "events": events}
         if (case_dir / "worker.log").exists():
-            return {"phase": "connecting"}
-        return {"phase": "starting"}
+            return {"phase": "connecting", "events": events}
+        return {"phase": "starting", "events": events}
 
     def cases(self) -> list[dict]:
         found = []
         for run_dir in sorted(self.results.glob("live_*"), key=lambda d: d.stat().st_mtime, reverse=True):
             for trace in (run_dir / "trace").glob("*.json"):
-                found.append({"run": run_dir.name, "case_id": trace.stem})
+                decision = json.loads(trace.read_text())["decision"]["biopsy_decision"]
+                found.append({"run": run_dir.name, "case_id": trace.stem, "decision": "yes" if decision else "no"})
         return found

@@ -1,14 +1,11 @@
 # Demo web app
 
-FastAPI backend and one static page with two views.
-
-- **New case.** A referral form: the record a urologist sees up front (age, PSA history, PI-RADS, volume, DRE, prior
-  biopsy) and the documents the agent has to open itself (MRI report, previous note). Submitting writes the case in the
-  challenge's input format under `data/live/` and runs agent_v3 on it with the same runner as the Kaggle runs
-  (`chimera_agent.run`). The page follows the run and then shows the report: the decision and the rule behind it, the
-  cited claims with their sources, the steps the agent took, the automatic checks and the Task 1 submission.
-- **Recorded cases.** Any traced run under `results/` (from `notebooks/08_model_comparison_run.ipynb`), case by case,
-  next to the urologist's decision or the pseudo-label.
+FastAPI backend and one chat page. Attach a case (its folder, or `structured-prompt.json` and the clinical-data file;
+answer files in the folder are ignored) or pick one of the example cases from `data/task1/`. The case is written under
+`data/live/<run>/` and agent_v3 runs on it with the same runner as the Kaggle runs (`chimera_agent.run`). The worker
+logs every tool and model call as it happens (`chimera_agent.events`, `work/events.jsonl`), so the chat shows the agent
+opening documents and searching the guidelines while it works, then the decision with its cited reasons, the checks and,
+where the organizers gave one, the urologist's decision. Earlier cases stay in the sidebar.
 
 ## Running
 
@@ -36,11 +33,10 @@ in (`main` by default); a token without it gets 401. Then, with the URL `modal d
     MODAL_OLLAMA_URL=https://<workspace>--chimera-ollama-ollama.<region>.modal.run MODAL_KEY=wk-... MODAL_SECRET=ws-... \
         .venv/bin/python -m webapp.forward
 
-The container scales to zero after ten idle minutes; the first case after that waits about a minute for the model to
+The container scales to zero after ten idle minutes; the first case after that waits two to three minutes for the model to
 load.
 
 ## Data
 
-Everything the agent sends to the model leaves this machine, so live runs take only cases typed into the form; the
-examples in the form are made up. The recorded views read patient data from `results/` and `data/`: keep the server on
-localhost.
+Everything the agent sends to the model goes to the team's Modal server: the record, the documents it opens and the
+guideline passages. The page reads patient data from `results/` and `data/`: keep the server on localhost.

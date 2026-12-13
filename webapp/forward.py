@@ -1,7 +1,7 @@
 """Expose the Modal Ollama server (webapp/modal_ollama.py) at http://localhost:11434, where the agent expects Ollama.
 
-Requests are passed through unchanged, with the Modal proxy-auth token added. Everything the agent sends to the model
-leaves this machine, so the demo's live runs take only cases typed into the form, never the challenge data.
+Requests are passed through unchanged, with the Modal proxy-auth token added; everything the agent sends to the model
+goes to the team's Modal server.
 
     MODAL_OLLAMA_URL=https://<workspace>--chimera-ollama-ollama.<region>.modal.run MODAL_KEY=wk-... MODAL_SECRET=ws-... \
         .venv/bin/python -m webapp.forward

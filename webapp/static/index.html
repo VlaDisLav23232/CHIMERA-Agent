@@ -3,130 +3,48 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CHIMERA · Prostate biopsy review</title>
-  <link rel="stylesheet" href="/static/style.css?v=6">
+  <title>CHIMERA · Biopsy decision agent</title>
+  <link rel="stylesheet" href="/static/style.css?v=7">
 </head>
 <body>
-  <header class="top">
-    <div class="mark">CHIMERA <span>Prostate biopsy review</span></div>
-    <nav>
-      <a href="#new" data-view="new">New case</a>
-      <a href="#recorded" data-view="recorded">Recorded cases</a>
-    </nav>
-    <p class="disclaimer">Research prototype. Not for clinical use.</p>
-  </header>
+  <aside class="sidebar">
+    <div class="brand">CHIMERA</div>
+    <button type="button" class="new-chat" id="new-chat">New case</button>
+    <p class="side-label">Earlier cases</p>
+    <ul class="history" id="history"></ul>
+    <p class="side-foot">Research prototype. Not for clinical use.</p>
+  </aside>
 
-  <main id="view-new" class="view">
-    <form id="intake" class="intake" novalidate>
-      <div class="intake-head">
-        <h1>New case</h1>
-        <label class="example">Fill from example
-          <select id="example">
-            <option value="">—</option>
-          </select>
-        </label>
+  <main class="chat" id="drop-target">
+    <div class="thread" id="thread">
+      <section class="welcome" id="welcome">
+        <h1>Should this patient have a prostate biopsy?</h1>
+        <p>Attach a case and the agent opens the patient's documents, searches the EAU guidelines and gives a decision
+          with every reason cited. Drop the case folder, or its <code>structured-prompt.json</code> and clinical-data
+          file.</p>
+        <p class="examples-label">Or try a case from the challenge</p>
+        <div class="examples" id="examples"></div>
+      </section>
+    </div>
+
+    <form class="composer" id="composer">
+      <div class="attached" id="attached" hidden></div>
+      <div class="bar">
+        <button type="button" class="attach" id="attach" aria-label="Attach case files" title="Attach files">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M21 11.5l-8.5 8.5a5.5 5.5 0 0 1-7.8-7.8l8.5-8.5a3.7 3.7 0 0 1 5.2 5.2l-8.5 8.5a1.8 1.8 0 0 1-2.6-2.6l7.8-7.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <span class="prompt" id="prompt">Attach a patient case: drop a folder or files here</span>
+        <button type="button" class="link folder" id="attach-folder">Folder</button>
+        <button type="submit" class="send" id="send" aria-label="Run the agent" disabled>
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
       </div>
-      <p class="lede">Enter what the referral contains. The agent sees the values in the first two sections up front
-        and has to open the documents below them itself, as a urologist would.</p>
-
-      <fieldset>
-        <legend>Patient</legend>
-        <div class="grid two">
-          <label>Age <input name="age" type="number" min="30" max="100" required></label>
-          <label>Family history of prostate cancer
-            <select name="family_history"><option>No</option><option>Yes</option><option>Unknown</option></select>
-          </label>
-          <label>Medical history <input name="medhx" placeholder="Not reported"></label>
-          <label>Medication <input name="meds" placeholder="None"></label>
-        </div>
-      </fieldset>
-
-      <fieldset>
-        <legend>Examination and imaging</legend>
-        <div class="field">
-          <span class="label">PI-RADS (MRI)</span>
-          <div class="scale" role="radiogroup">
-            <label><input type="radio" name="pirads" value="1"><span>1</span></label>
-            <label><input type="radio" name="pirads" value="2"><span>2</span></label>
-            <label><input type="radio" name="pirads" value="3"><span>3</span></label>
-            <label><input type="radio" name="pirads" value="4"><span>4</span></label>
-            <label><input type="radio" name="pirads" value="5"><span>5</span></label>
-          </div>
-        </div>
-        <div class="grid three">
-          <label>Prostate volume <span class="unit"><input name="vol" type="number" step="0.1" min="1" required> mL</span></label>
-          <label>DRE
-            <select name="dre"><option>Normal</option><option>Nodus</option><option>Suspicious</option>
-              <option>Abnormal</option><option>Not done</option></select>
-          </label>
-          <label>Prior biopsy
-            <select name="bx"><option>None</option><option>Negative</option><option>Positive</option></select>
-          </label>
-          <label>csPCa risk model <span class="unit"><input name="cspca" type="number" step="1" min="0" max="100" placeholder="—"> %</span></label>
-          <label>Months since last PSA <input name="months" type="number" min="0" max="240" required></label>
-        </div>
-      </fieldset>
-
-      <fieldset>
-        <legend>PSA history</legend>
-        <table class="psa">
-          <thead><tr><th>Month</th><th>Year</th><th>PSA, ng/mL</th><th></th></tr></thead>
-          <tbody id="psa-rows"></tbody>
-        </table>
-        <button type="button" class="link" id="add-psa">Add measurement</button>
-        <p class="derived" id="derived"></p>
-      </fieldset>
-
-      <fieldset class="documents">
-        <legend>Documents <span class="hint">opened by the agent on request</span></legend>
-        <label>MRI report <textarea name="mri_report" rows="7" required></textarea></label>
-        <label>Previous clinical note <textarea name="previous_note" rows="4" required></textarea></label>
-      </fieldset>
-
-      <div class="submit">
-        <button type="submit" id="submit">Run the agent</button>
-        <p class="hint">Runs agent v3 with Gemma 4 E2B on a GPU server. Usually one to two minutes.</p>
-      </div>
-      <p class="form-error" id="form-error" hidden></p>
+      <input type="file" id="files" accept=".json,application/json" multiple hidden>
+      <input type="file" id="folder" webkitdirectory hidden>
     </form>
-
-    <section class="result" id="live-result">
-      <div class="explainer">
-        <h2>What happens when you run it</h2>
-        <ol>
-          <li><b>The record is shown up front.</b> Age, PSA values, PI-RADS, DRE and prior biopsy, in the same
-            form the challenge gives a urologist.</li>
-          <li><b>The documents are opened.</b> The agent pulls the MRI report, PSA history and previous notes
-            through its tools. Each becomes a numbered source.</li>
-          <li><b>The guidelines are searched.</b> The agent may query the EAU prostate cancer guidelines;
-            passages come back with their page number.</li>
-          <li><b>The decision is made and written up.</b> PI-RADS 4–5 means biopsy and 1–2 means none, per EAU.
-            At PI-RADS 3 the PSA density decides. The model writes the reasoning, and every claim must cite a
-            source it opened.</li>
-          <li><b>The write-up is checked.</b> Citations must exist, and every number in a claim must appear in
-            its source.</li>
-        </ol>
-        <div id="history"></div>
-      </div>
-    </section>
+    <div class="drop-hint" id="drop-hint" hidden>Drop the case here</div>
   </main>
 
-  <main id="view-recorded" class="view recorded" hidden>
-    <aside class="worklist">
-      <label class="run-pick">Run <select id="run-select"></select></label>
-      <input id="filter" type="search" placeholder="Filter: case, PI-RADS, decision">
-      <label class="toggle"><input id="only-differs" type="checkbox"> Only cases where the agent differs</label>
-      <p class="tally" id="tally"></p>
-      <table class="cases">
-        <thead><tr><th>Case</th><th>PI-RADS</th><th>Prior bx</th><th>Agent</th><th>Urologist</th></tr></thead>
-        <tbody id="cases"></tbody>
-      </table>
-    </aside>
-    <section class="result" id="recorded-result">
-      <p class="empty">Choose a case from the list.</p>
-    </section>
-  </main>
-
-  <script src="/static/app.js?v=7"></script>
+  <script src="/static/app.js?v=8"></script>
 </body>
 </html>
