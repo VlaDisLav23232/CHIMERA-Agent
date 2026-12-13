@@ -34,7 +34,7 @@ class ClaudeCLI:
         return SYSTEM_PROMPT + (examples_block([DATA_DIR / c for c in dev_cases()]) if self.examples else "")
 
     def __call__(self, text: str, system: str) -> tuple[dict, dict]:
-        # An empty working directory keeps project instruction files out of the labeler's context.
+        # An empty working directory keeps repository files out of the labeler's context.
         with tempfile.TemporaryDirectory() as empty:
             (Path(empty) / "system.txt").write_text(system)
             done = subprocess.run(

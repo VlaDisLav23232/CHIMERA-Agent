@@ -1,6 +1,6 @@
 # Task 1 agent
 
-Runs cases through one of four systems:
+Runs cases through one of four systems or one of three agent_v3 ablations:
 
 - `baseline_scaffold`: the organizers' unchanged graph, as in the baseline run.
 - `agent_v1`: our graph. It keeps the baseline's ReAct loop, tools, prompts and
@@ -12,7 +12,7 @@ Runs cases through one of four systems:
   system prompt lists only the Task 1 tools and explains what a prior positive
   biopsy means for a new biopsy decision; the decision step also gets that framing
   and definitions of the three confidence levels. Everything else is as in agent_v1.
-- `agent_v3`: the agent_v1 graph with what the strongest challenge entries do. The MRI
+- `agent_v3`: the agent_v1 graph with the evidence fetched up front and a fixed decision rule. The MRI
   report, PSA trend and previous notes are retrieved through the tools before the agent
   runs, and the agent (own prompt in prompts.py) is then offered only `search_guidelines`.
   The decision follows a PI-RADS rule (PI-RADS 4-5: biopsy; 1-2: none; 3: biopsy if PSA
@@ -21,7 +21,7 @@ Runs cases through one of four systems:
   `python -m evaluation.calibrate`; a variable whose source section was not revealed
   is `not_used`, as the official section grounding counts it. The model writes the
   cited claims.
-- Ablations of agent_v3, each without one part: `agent_v3_model_decides` (no policy:
+- Ablations of agent_v3, each without one part: `agent_v3_model_decides` (no decision rule:
   the model decides), `agent_v3_model_rates` (no calibration: the model gives the
   confidence and weights), `agent_v3_agent_fetches` (no fixed retrieval: the agent
   chooses its tools, with the agent_v2 prompt).
@@ -34,7 +34,10 @@ and the baseline's guideline search talks to its embedding service over a Unix
 socket. Full runs are done on Kaggle with
 [notebooks/02_agent_v1_run.ipynb](../notebooks/02_agent_v1_run.ipynb) (agent_v1),
 [notebooks/03_agent_v2_run.ipynb](../notebooks/03_agent_v2_run.ipynb) (agent_v2) and
-[notebooks/04_agent_v3_run.ipynb](../notebooks/04_agent_v3_run.ipynb) (agent_v3, dev or test).
+[notebooks/04_agent_v3_run.ipynb](../notebooks/04_agent_v3_run.ipynb) (agent_v3, dev or test). The ablations have
+their own notebooks (`05_ablation_model_decides`, `06_ablation_model_rates`, `07_ablation_agent_fetches`), and
+[notebooks/08_model_comparison_run.ipynb](../notebooks/08_model_comparison_run.ipynb) runs any system with any of the
+three models on dev, test or the unlabeled cases.
 
 ## Setup
 
@@ -57,7 +60,7 @@ Install Ollama separately if needed, then start its local server in another term
 
 Accept the conditions at https://huggingface.co/google/embeddinggemma-300m.
 Make a read token available as HF_TOKEN in your shell or ignored .env file.
-Do not put tokens in scripts or send them through chat.
+Do not put tokens in scripts.
 
     bash scripts/setup_agent.sh --models
 
@@ -70,12 +73,14 @@ The optional evaluator judge model is not part of scaffold setup.
 
     .venv/bin/python -m chimera_agent.run --name smoke_01 --system agent_v1
 
-`--system` is required (`agent_v1`, `agent_v2`, `agent_v3` or `baseline_scaffold`). Without case
+`--system` is required (`agent_v1`, `agent_v2`, `agent_v3`, `baseline_scaffold` or one of the ablations). Without case
 options the first sorted dev case from splits/task1.json runs. Repeat `--case <dev-case-id>`
 for several cases, or use `--all-dev` for the whole dev split. Test IDs are rejected by `--case`;
-`--all-test` runs the whole test split and is meant for final comparisons only.
+`--all-test` runs the whole test split and is meant for final comparisons only; `--all-unlabeled` runs the cases
+without an organizers' reference.
 Use --config <json-path> for explicit settings; defaults are in configs/agent.json.
-The endpoint must be local and the model must match the baseline.
+The endpoint must be local and the model one of `config.MODELS`: the baseline's `gemma4:e2b-it-q8_0`,
+`medgemma2:e4b-q8_0` or `gemma4:e4b-it-q8_0` (configs/agent_medgemma2.json, configs/agent_gemma4_e4b.json).
 Run names cannot be reused; choose a new name for a retry.
 
 Each case runs in its own worker process. `wall_seconds` (at most 600) is the
@@ -109,8 +114,8 @@ All run files are local under results/<name>/ and may contain patient informatio
   (`schema: chimera_agent.trace/3`, defined in evidence.py).
 - run_info.json: run and per-case status, effective settings, code/model identity and timing.
 
-No output files are fabricated after an error. Staging is a filename allowlist,
-not a security sandbox. Patient source files are treated as data.
+After an error no official output files are written. Staging copies an allowlist of
+filenames; it is not a sandbox.
 
 After a run, evaluate it separately:
 

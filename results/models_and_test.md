@@ -1,6 +1,6 @@
 # Test split and model comparison
 
-Runs from [notebooks/05_model_comparison_run.ipynb](../notebooks/05_model_comparison_run.ipynb) on a Kaggle T4, code
+Runs from [notebooks/08_model_comparison_run.ipynb](../notebooks/08_model_comparison_run.ipynb) on a Kaggle T4, code
 commit `8bfcda1` (`c931395` for MedGemma 2 and Gemma 4 E4B: a notebook path fix only), temperature 1.0, every case
 succeeded. Deterministic official scoring (evaluator `92365b9`, no LLM judge). The test split was run once, on the
 frozen agent_v3: since the dev runs (`ca6a05a`) the agent changed only in comments, the model allowlist and the

@@ -16,14 +16,20 @@ python -m evaluation.split                                         # fixed dev/t
 python -m evaluation.score <run_dir> --name <run> --system <system> --temperature <t>
 python -m evaluation.leaderboard
 python -m evaluation.calibrate                                     # agent_v3 table -> configs/calibration_task1.json
+python -m evaluation.recalibrate <run_dir> --calibration <table> --name <new_run>   # apply another table to a finished run
+python -m evaluation.agreement --labelers <name> ...               # labeler agreement -> summaries/labelers.md
 ```
 
-`calibrate` reads the dev references only: per decision, the most frequent confidence and the upper median of each
-variable weight. agent_v3 reads the JSON at inference; the test split never enters it.
+`calibrate` reads the dev references by default: per decision, the most frequent confidence and the upper median of
+each variable weight. `--source pseudo|dev+pseudo --labels <folder>` fits the table on the pseudo-labels instead, or on
+both, and writes it to a separate file. agent_v3 reads the JSON at inference; the test split never enters it.
+`recalibrate` copies a finished agent_v3 run and re-applies another table to its forms: the model's prompt does not
+contain the table, so no new model calls are needed. The copy gets its own `config_id`.
 
 `<run_dir>` holds `output/task1/<case>/` with the two official output files, and optionally `run_info.json` (model tag, code commit).
 
-`score` options: `--split dev|test|all` (default `dev`; `test` and `all` need `--confirm-test`), `--seed N`, `--judge` (needs Ollama with `gemma4:e4b`; another model via `JUDGE_MODEL` is marked unofficial). `leaderboard` options: `--split`, `--judge`, `--reference <run>` (default: the only `baseline` run).
+`score` options: `--split dev|test|all|unlabeled` (default `dev`; `test` and `all` need `--confirm-test`;
+`unlabeled` needs `--labels <pseudo-label folder>` and scores against those labels), `--seed N`, `--judge` (needs Ollama with `gemma4:e4b`; another model via `JUDGE_MODEL` is marked unofficial). `leaderboard` options: `--split`, `--judge`, `--reference <run>` (default: the only `baseline` run).
 
 ## Claim audit
 

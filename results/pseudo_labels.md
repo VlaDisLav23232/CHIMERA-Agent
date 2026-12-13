@@ -53,7 +53,7 @@ important; PSA density important in the pseudo-only table). Re-applied to the ex
 
 | Table fitted on | Task 1 score on dev (95% CI) | Mean case score |
 |---|---|---|
-| dev references (in sample) | 0.707 (0.614–0.790) | 0.596 |
+| dev references (in sample) | 0.707 (0.614–0.790) | 0.595 |
 | pseudo-labels only | 0.707 (0.614–0.790) | 0.596 |
 | dev + pseudo-labels | 0.707 (0.614–0.790) | 0.595 |
 
