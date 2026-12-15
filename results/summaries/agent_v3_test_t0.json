@@ -1,0 +1,121 @@
+{
+ "name": "agent_v3_test_t0",
+ "system": "agent_v3",
+ "model": "gemma4:e2b-it-q8_0",
+ "code_commit": "4d87f2ce31b41fb631c61b4ca8f7e5f45e83a605",
+ "baseline_commit": "1afa788efc21c0e0144706d75170b0a4cd267367",
+ "config_id": "27e081eaffea1a1bf74533deb2ab7d3e2d29917ccbc6dc5497b4ee570fa5b8de",
+ "temperature": 0.0,
+ "seed": null,
+ "split": "test",
+ "judge": "none",
+ "labels": "clinicians",
+ "evaluator_commit": "92365b9",
+ "date": "2026-12-15",
+ "run_dir": "results/agent_v3_test_t0",
+ "metrics": {
+  "task1_score": 0.6921809463890796,
+  "task1_score_ci": [
+   0.5495529233870968,
+   0.81546099750384
+  ],
+  "mean_case_score": 0.5758512544802867,
+  "f1_yes_ci": [
+   0.6666666666666666,
+   0.9230769230769231
+  ],
+  "components": {
+   "confidence_score": 0.7045454545454546,
+   "variable_weight_score": 0.796969696969697,
+   "important_decisive_factor_score": 0.7122655122655123,
+   "tool_score": 0.8939393939393939,
+   "section_grounding_score": 1.0,
+   "rationale_score": null
+  },
+  "clinical": {
+   "n": 31,
+   "tp": 19,
+   "fp": 9,
+   "tn": 3,
+   "fn": 0,
+   "invalid": 0,
+   "accuracy": 0.7096774193548387,
+   "f1_yes": 0.8085106382978723,
+   "sensitivity": 1.0,
+   "specificity": 0.25,
+   "ppv": 0.6785714285714286,
+   "npv": 1.0
+  },
+  "by_prior_biopsy": {
+   "Negative": {
+    "n": 6,
+    "tp": 4,
+    "fp": 1,
+    "tn": 1,
+    "fn": 0,
+    "invalid": 0,
+    "accuracy": 0.8333333333333334,
+    "f1_yes": 0.8888888888888888,
+    "sensitivity": 1.0,
+    "specificity": 0.5,
+    "ppv": 0.8,
+    "npv": 1.0
+   },
+   "None": {
+    "n": 8,
+    "tp": 7,
+    "fp": 0,
+    "tn": 1,
+    "fn": 0,
+    "invalid": 0,
+    "accuracy": 1.0,
+    "f1_yes": 1.0,
+    "sensitivity": 1.0,
+    "specificity": 1.0,
+    "ppv": 1.0,
+    "npv": 1.0
+   },
+   "Positive": {
+    "n": 17,
+    "tp": 8,
+    "fp": 8,
+    "tn": 1,
+    "fn": 0,
+    "invalid": 0,
+    "accuracy": 0.5294117647058824,
+    "f1_yes": 0.6666666666666666,
+    "sensitivity": 1.0,
+    "specificity": 0.1111111111111111,
+    "ppv": 0.5,
+    "npv": 1.0
+   }
+  },
+  "confidence": {
+   "by_level": {
+    "clear": {
+     "n": 31,
+     "accuracy": 0.7096774193548387
+    },
+    "borderline": {
+     "n": 0,
+     "accuracy": null
+    },
+    "uncertain": {
+     "n": 0,
+     "accuracy": null
+    }
+   },
+   "agreement_with_reference": 0.6129032258064516
+  },
+  "tools": {
+   "tools_per_case": 3,
+   "reference_tools_per_case": 3.193548387096774,
+   "share_of_cases": {
+    "radiology_report": 1.0,
+    "psa_trend": 1.0,
+    "previous_notes": 1.0
+   },
+   "recall_of_reference": 0.8833333333333333
+  }
+ }
+}
